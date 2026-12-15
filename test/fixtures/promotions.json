@@ -1,0 +1,124 @@
+{
+  "data": {
+    "Catalog": {
+      "searchStore": {
+        "elements": [
+          {
+            "id": "aaa",
+            "namespace": "ns-a",
+            "title": "Free Now Game",
+            "description": "A game that is free right now.",
+            "effectiveDate": "2026-01-01T00:00:00.000Z",
+            "seller": { "name": "Studio A" },
+            "customAttributes": [
+              { "key": "developerName", "value": "Dev A" },
+              { "key": "publisherName", "value": "Pub A" }
+            ],
+            "keyImages": [
+              { "type": "Thumbnail", "url": "https://img.example/a-thumb.jpg" },
+              { "type": "OfferImageWide", "url": "https://img.example/a-wide.jpg" }
+            ],
+            "offerMappings": [{ "pageSlug": "free-now-game" }],
+            "price": {
+              "totalPrice": {
+                "discountPrice": 0,
+                "originalPrice": 1999,
+                "currencyCode": "USD",
+                "currencyInfo": { "decimals": 2 },
+                "fmtPrice": { "originalPrice": "$19.99", "discountPrice": "0" }
+              }
+            },
+            "promotions": {
+              "promotionalOffers": [
+                {
+                  "promotionalOffers": [
+                    { "startDate": "2026-12-11T16:00:00.000Z", "endDate": "2026-12-18T16:00:00.000Z", "discountSetting": { "discountType": "PERCENTAGE", "discountPercentage": 0 } }
+                  ]
+                }
+              ],
+              "upcomingPromotionalOffers": []
+            }
+          },
+          {
+            "id": "bbb",
+            "namespace": "ns-b",
+            "title": "Ends Sooner",
+            "seller": { "name": "Studio B" },
+            "keyImages": [{ "type": "Thumbnail", "url": "https://img.example/b-thumb.jpg" }],
+            "catalogNs": { "mappings": [{ "pageType": "productHome", "pageSlug": "ends-sooner/home" }] },
+            "price": {
+              "totalPrice": { "discountPrice": 0, "originalPrice": 999, "currencyCode": "USD", "currencyInfo": { "decimals": 2 }, "fmtPrice": { "originalPrice": "$9.99", "discountPrice": "0" } }
+            },
+            "promotions": {
+              "promotionalOffers": [
+                {
+                  "promotionalOffers": [
+                    { "startDate": "2026-12-11T16:00:00.000Z", "endDate": "2026-12-16T16:00:00.000Z", "discountSetting": { "discountPercentage": 0 } }
+                  ]
+                }
+              ],
+              "upcomingPromotionalOffers": []
+            }
+          },
+          {
+            "id": "ccc",
+            "namespace": "ns-c",
+            "title": "Upcoming Game",
+            "seller": { "name": "Studio C" },
+            "productSlug": "upcoming-game",
+            "price": {
+              "totalPrice": { "discountPrice": 2999, "originalPrice": 2999, "currencyCode": "USD", "currencyInfo": { "decimals": 2 }, "fmtPrice": { "originalPrice": "$29.99", "discountPrice": "$29.99" } }
+            },
+            "promotions": {
+              "promotionalOffers": [],
+              "upcomingPromotionalOffers": [
+                {
+                  "promotionalOffers": [
+                    { "startDate": "2026-12-18T16:00:00.000Z", "endDate": "2026-12-25T16:00:00.000Z", "discountSetting": { "discountPercentage": 0 } }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "ddd",
+            "title": "Half Off Game",
+            "offerMappings": [{ "pageSlug": "half-off-game" }],
+            "price": {
+              "totalPrice": { "discountPrice": 1000, "originalPrice": 2000, "currencyCode": "USD", "currencyInfo": { "decimals": 2 }, "fmtPrice": { "originalPrice": "$20.00", "discountPrice": "$10.00" } }
+            },
+            "promotions": {
+              "promotionalOffers": [
+                {
+                  "promotionalOffers": [
+                    { "startDate": "2026-12-11T16:00:00.000Z", "endDate": "2026-12-18T16:00:00.000Z", "discountSetting": { "discountPercentage": 50 } }
+                  ]
+                }
+              ],
+              "upcomingPromotionalOffers": []
+            }
+          },
+          {
+            "id": "eee",
+            "title": "Always Free Game",
+            "offerMappings": [{ "pageSlug": "always-free-game" }],
+            "price": { "totalPrice": { "discountPrice": 0, "originalPrice": 0, "currencyCode": "USD", "currencyInfo": { "decimals": 2 }, "fmtPrice": { "originalPrice": "0", "discountPrice": "0" } } },
+            "promotions": null
+          },
+          {
+            "id": "aaa",
+            "title": "Free Now Game (duplicate entry)",
+            "offerMappings": [{ "pageSlug": "free-now-game" }],
+            "price": { "totalPrice": { "discountPrice": 0, "originalPrice": 1999, "currencyCode": "USD", "currencyInfo": { "decimals": 2 }, "fmtPrice": { "originalPrice": "$19.99", "discountPrice": "0" } } },
+            "promotions": {
+              "promotionalOffers": [
+                { "promotionalOffers": [{ "startDate": "2026-12-11T16:00:00.000Z", "endDate": "2026-12-18T16:00:00.000Z", "discountSetting": { "discountPercentage": 0 } }] }
+              ],
+              "upcomingPromotionalOffers": []
+            }
+          }
+        ]
+      }
+    }
+  }
+}

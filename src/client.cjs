@@ -1,0 +1,159 @@
+'use strict';
+
+const { API_URL, DEFAULT_COUNTRY, DEFAULT_LOCALE } = require('./constants.cjs');
+const { EpicApiError } = require('./errors.cjs');
+const { normalizeCountry, normalizeGame, normalizeLocale } = require('./normalize.cjs');
+
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function resolveOptions(options = {}) {
+	return {
+		country: normalizeCountry(options.country ?? DEFAULT_COUNTRY),
+		locale: normalizeLocale(options.locale ?? DEFAULT_LOCALE),
+		retries: Math.max(1, options.retries ?? 3),
+		retryDelay: Math.max(0, options.retryDelay ?? 2000),
+		timeout: Math.max(1, options.timeout ?? 10_000),
+		fetch: options.fetch ?? globalThis.fetch,
+		userAgent: options.userAgent,
+		signal: options.signal,
+		now: options.now,
+	};
+}
+
+function createSignal(timeout, userSignal) {
+	const controller = new AbortController();
+	const state = { timedOut: false };
+	const timer = setTimeout(() => {
+		state.timedOut = true;
+		controller.abort();
+	}, timeout);
+	const onAbort = () => controller.abort(userSignal.reason);
+	if (userSignal) {
+		if (userSignal.aborted) onAbort();
+		else userSignal.addEventListener('abort', onAbort, { once: true });
+	}
+	return {
+		signal: controller.signal,
+		state,
+		cleanup() {
+			clearTimeout(timer);
+			userSignal?.removeEventListener('abort', onAbort);
+		},
+	};
+}
+
+function shouldRetry(status) {
+	return status === 429 || status >= 500;
+}
+
+/**
+ * Low level: returns the raw `elements` array exactly as Epic sends it.
+ *
+ * @param {import('../types/index.cjs').FreeGamesOptions} [options]
+ */
+async function getRawFreeGames(options = {}) {
+	const config = resolveOptions(options);
+	if (typeof config.fetch !== 'function') {
+		throw new TypeError('No fetch implementation found. Use Node 18+ or pass `options.fetch`.');
+	}
+
+	const url = `${API_URL}?${new URLSearchParams({ country: config.country, locale: config.locale })}`;
+	const headers = { Accept: 'application/json' };
+	if (config.userAgent) headers['User-Agent'] = config.userAgent;
+
+	let lastError;
+	for (let attempt = 1; attempt <= config.retries; attempt++) {
+		const { signal, state, cleanup } = createSignal(config.timeout, config.signal);
+		try {
+			const response = await config.fetch(url, { headers, signal });
+
+			if (!response.ok) {
+				const error = new EpicApiError(`Epic API responded with HTTP ${response.status}`, { status: response.status, url });
+				if (!shouldRetry(response.status)) throw Object.assign(error, { fatal: true });
+				lastError = error;
+			} else {
+				let body;
+				try {
+					body = await response.json();
+				} catch (cause) {
+					throw Object.assign(new EpicApiError('Epic API returned invalid JSON', { status: response.status, url, cause }), { fatal: true });
+				}
+				const elements = body?.data?.Catalog?.searchStore?.elements;
+				if (!Array.isArray(elements)) {
+					throw Object.assign(new EpicApiError('Unexpected response shape from Epic API (data.Catalog.searchStore.elements is missing)', { status: response.status, url }), { fatal: true });
+				}
+				return elements;
+			}
+		} catch (error) {
+			if (error?.fatal) throw error;
+			if (config.signal?.aborted) throw error;
+			lastError = new EpicApiError(
+				state.timedOut ? `Request to Epic API timed out after ${config.timeout}ms` : `Request to Epic API failed: ${error?.message ?? error}`,
+				{ url, cause: error },
+			);
+		} finally {
+			cleanup();
+		}
+
+		if (attempt < config.retries) await sleep(config.retryDelay * attempt);
+	}
+	throw lastError;
+}
+
+/**
+ * Fetch and normalize the free games.
+ * - `current`: games that are free right now, soonest-ending first.
+ * - `upcoming`: games that will be free later, soonest-starting first.
+ *
+ * @param {import('../types/index.cjs').FreeGamesOptions} [options]
+ * @returns {Promise<import('../types/index.cjs').FreeGamesResult>}
+ */
+async function getFreeGames(options = {}) {
+	const config = resolveOptions(options);
+	const elements = await getRawFreeGames(options);
+	const now = config.now ?? new Date();
+
+	const seen = new Set();
+	const games = [];
+	for (const element of elements) {
+		const game = normalizeGame(element, { locale: config.locale, now });
+		if (!game || !game.isFree || seen.has(game.id)) continue;
+		seen.add(game.id);
+		games.push(game);
+	}
+
+	return {
+		country: config.country,
+		locale: config.locale,
+		fetchedAt: now,
+		current: games.filter(game => game.status === 'current').sort((a, b) => a.promotion.endDate - b.promotion.endDate),
+		upcoming: games.filter(game => game.status === 'upcoming').sort((a, b) => a.promotion.startDate - b.promotion.startDate),
+	};
+}
+
+/** Shortcut: only the games that are free right now. */
+async function getCurrentFreeGames(options) {
+	return (await getFreeGames(options)).current;
+}
+
+/** Shortcut: only the games that will be free soon. */
+async function getUpcomingFreeGames(options) {
+	return (await getFreeGames(options)).upcoming;
+}
+
+/**
+ * Create a client with default options so you don't repeat country/locale on every call.
+ * @param {import('../types/index.cjs').FreeGamesOptions} [defaults]
+ */
+function createClient(defaults = {}) {
+	const merge = options => ({ ...defaults, ...options });
+	return {
+		getFreeGames: options => getFreeGames(merge(options)),
+		getCurrentFreeGames: options => getCurrentFreeGames(merge(options)),
+		getUpcomingFreeGames: options => getUpcomingFreeGames(merge(options)),
+		getRawFreeGames: options => getRawFreeGames(merge(options)),
+	};
+}
+
+module.exports = { getRawFreeGames, getFreeGames, getCurrentFreeGames, getUpcomingFreeGames, createClient };

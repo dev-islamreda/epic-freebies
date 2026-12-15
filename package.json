@@ -1,0 +1,44 @@
+{
+  "name": "epic-free-games",
+  "version": "1.0.0",
+  "description": "Zero-dependency client for the Epic Games Store free games API: current and upcoming free games, normalized and typed. Works with both require() and import.",
+  "main": "./src/index.cjs",
+  "module": "./src/index.mjs",
+  "types": "./types/index.d.cts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./types/index.d.mts",
+        "default": "./src/index.mjs"
+      },
+      "require": {
+        "types": "./types/index.d.cts",
+        "default": "./src/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "types",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/index.cjs && node --check src/client.cjs && node --check src/normalize.cjs && node --check src/errors.cjs && node --check src/constants.cjs && node --check src/index.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "epic",
+    "epic-games",
+    "epic-games-store",
+    "free-games",
+    "discord-bot",
+    "api"
+  ],
+  "author": "Raven",
+  "license": "ISC"
+}
