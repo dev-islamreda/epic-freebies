@@ -1,4 +1,4 @@
-# epic-free-games
+# epic-freebies
 
 Zero-dependency client for the Epic Games Store **free games** API. It returns the games that are free right now and the ones that will be free next, already cleaned up and typed.
 
