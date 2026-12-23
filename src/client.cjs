@@ -5,15 +5,35 @@ const { EpicApiError } = require('./errors.cjs');
 const { normalizeCountry, normalizeGame, normalizeLocale } = require('./normalize.cjs');
 
 
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+// Largest delay a Node timer accepts; anything bigger fires after 1 ms.
+const MAX_DELAY = 2_147_483_647;
+
+/** Wait `ms`, but reject as soon as `signal` aborts. */
+function sleep(ms, signal) {
+	return new Promise((resolve, reject) => {
+		if (signal?.aborted) return reject(signal.reason);
+		const onAbort = () => {
+			clearTimeout(timer);
+			reject(signal.reason);
+		};
+		const timer = setTimeout(() => {
+			signal?.removeEventListener('abort', onAbort);
+			resolve();
+		}, Math.min(ms, MAX_DELAY));
+		signal?.addEventListener('abort', onAbort, { once: true });
+	});
+}
+
+/** Use `fallback` when the value is missing or not a number. */
+const numberOr = (value, fallback) => (value === undefined || value === null || Number.isNaN(Number(value)) ? fallback : Number(value));
 
 function resolveOptions(options = {}) {
 	return {
 		country: normalizeCountry(options.country ?? DEFAULT_COUNTRY),
 		locale: normalizeLocale(options.locale ?? DEFAULT_LOCALE),
-		retries: Math.max(1, options.retries ?? 3),
-		retryDelay: Math.max(0, options.retryDelay ?? 2000),
-		timeout: Math.max(1, options.timeout ?? 10_000),
+		retries: Math.max(1, numberOr(options.retries, 3)),
+		retryDelay: Math.max(0, numberOr(options.retryDelay, 2000)),
+		timeout: Math.min(MAX_DELAY, Math.max(1, numberOr(options.timeout, 10_000))),
 		fetch: options.fetch ?? globalThis.fetch,
 		userAgent: options.userAgent,
 		signal: options.signal,
@@ -77,6 +97,8 @@ async function getRawFreeGames(options = {}) {
 				try {
 					body = await response.json();
 				} catch (cause) {
+					// Not a parse error: the timeout, an abort or the network cut the body off.
+					if (cause?.name !== 'SyntaxError') throw cause;
 					throw Object.assign(new EpicApiError('Epic API returned invalid JSON', { status: response.status, url, cause }), { fatal: true });
 				}
 				const elements = body?.data?.Catalog?.searchStore?.elements;
@@ -96,7 +118,7 @@ async function getRawFreeGames(options = {}) {
 			cleanup();
 		}
 
-		if (attempt < config.retries) await sleep(config.retryDelay * attempt);
+		if (attempt < config.retries) await sleep(config.retryDelay * attempt, config.signal);
 	}
 	throw lastError;
 }

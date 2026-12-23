@@ -44,7 +44,9 @@ function buildStoreUrl(slug, locale = 'en-US') {
 
 function cleanSlug(slug) {
 	if (typeof slug !== 'string' || !slug.trim()) return null;
-	return slug.trim().replace(/^\/+/, '').replace(/\/home$/, '') || null;
+	const cleaned = slug.trim().replace(/^\/+/, '').replace(/\/home$/, '');
+	// Epic sends the string "[]" for games that have no store page yet.
+	return cleaned === '[]' ? null : cleaned || null;
 }
 
 function pickSlug(element) {
@@ -117,17 +119,25 @@ function normalizeGame(element, { locale = 'en-US', now = new Date() } = {}) {
 	const currentOffers = flattenOffers(element.promotions?.promotionalOffers).map(toOffer);
 	const upcomingOffers = flattenOffers(element.promotions?.upcomingPromotionalOffers).map(toOffer);
 
-	const active = currentOffers.find(offer => offer.startDate <= now && offer.endDate >= now);
-	const upcoming = upcomingOffers
+	const isActive = offer => offer.startDate <= now && offer.endDate >= now;
+	const actives = currentOffers.filter(isActive);
+	const upcomings = upcomingOffers
 		.filter(offer => offer.startDate > now)
-		.sort((a, b) => a.startDate - b.startDate)[0];
+		.sort((a, b) => a.startDate - b.startDate);
 
-	const promotion = active ?? upcoming;
+	// A free offer always wins over a plain discount, even when the free one starts later.
+	const isFull = offer => offer.percentOff === 100;
+	const total = element.price?.totalPrice;
+	const pricedFree = total?.discountPrice === 0 && total?.originalPrice > 0;
+	const activeFree = actives.find(isFull) ?? (pricedFree ? actives[0] : undefined);
+	const upcomingFree = upcomings.find(isFull);
+
+	const promotion = activeFree ?? upcomingFree ?? actives[0] ?? upcomings[0];
 	if (!promotion) return null;
 
-	const status = active ? 'current' : 'upcoming';
+	const status = actives.includes(promotion) ? 'current' : 'upcoming';
 	const price = buildPrice(element, promotion.percentOff);
-	const isFree = promotion.percentOff === 100 || (status === 'current' && price?.discount === 0 && price?.original > 0);
+	const isFree = promotion === activeFree || promotion.percentOff === 100;
 	const slug = pickSlug(element);
 	const { images, image } = buildImages(element);
 
@@ -138,7 +148,7 @@ function normalizeGame(element, { locale = 'en-US', now = new Date() } = {}) {
 		description: element.description ?? null,
 		status,
 		isFree,
-		isMystery: /mystery/i.test(slug ?? '') || /^mystery game/i.test(element.title ?? ''),
+		isMystery: /mystery/i.test(slug ?? '') || (!slug && /mystery-?game/i.test(element.urlSlug ?? '')) || /^mystery game/i.test(element.title ?? ''),
 		seller: element.seller?.name ?? null,
 		developer: customAttribute(element, 'developerName'),
 		publisher: customAttribute(element, 'publisherName'),

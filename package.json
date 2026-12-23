@@ -1,5 +1,5 @@
 {
-  "name": "epic-free-games",
+  "name": "epic-freebies",
   "version": "1.0.0",
   "description": "Zero-dependency client for the Epic Games Store free games API: current and upcoming free games, normalized and typed. Works with both require() and import.",
   "main": "./src/index.cjs",
