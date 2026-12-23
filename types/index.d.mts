@@ -1,4 +1,28 @@
+export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+
+export type LogEvent = 'request' | 'response' | 'received' | 'skipped' | 'success' | 'retry' | 'aborted' | 'failed';
+
+export interface LogEntry {
+	level: LogLevel;
+	event: LogEvent;
+	message: string;
+	data: Record<string, unknown>;
+	time: Date;
+}
+
+export interface LoggerObject {
+	debug?(message: string, data?: any): unknown;
+	info?(message: string, data?: any): unknown;
+	warn?(message: string, data?: any): unknown;
+	error?(message: string, data?: any): unknown;
+	log?(message: string, data?: any): unknown;
+}
+
 export interface FreeGamesOptions {
+	/** Off by default. `true` uses console; or pass your own object or function. `false` silences everything. */
+	logger?: boolean | LoggerObject | ((entry: LogEntry) => unknown);
+	/** Also log debug entries. Uses console when `logger` is not set. Default: false. */
+	debug?: boolean;
 	/** 2-letter country code. Default: "US". */
 	country?: string;
 	/** Locale such as "en-US", "en_US", "ar". Default: "en-US". */

@@ -26,7 +26,7 @@
   ],
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/index.cjs && node --check src/client.cjs && node --check src/normalize.cjs && node --check src/errors.cjs && node --check src/constants.cjs && node --check src/index.mjs"
+    "check": "node --check src/index.cjs && node --check src/client.cjs && node --check src/logger.cjs && node --check src/normalize.cjs && node --check src/errors.cjs && node --check src/constants.cjs && node --check src/index.mjs"
   },
   "engines": {
     "node": ">=18"

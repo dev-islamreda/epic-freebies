@@ -1,4 +1,4 @@
-# epic-freebies
+# Epic Freebies
 
 Zero-dependency client for the Epic Games Store **free games** API. It returns the games that are free right now and the ones that will be free next, already cleaned up and typed.
 
@@ -13,7 +13,7 @@ Zero-dependency client for the Epic Games Store **free games** API. It returns t
 ## Install
 
 ```bash
-npm install epic-free-games
+npm install epic-freebies
 ```
 
 ## Usage
@@ -21,13 +21,13 @@ npm install epic-free-games
 ESM:
 
 ```js
-import { getFreeGames } from 'epic-free-games';
+import { getFreeGames } from 'epic-freebies';
 ```
 
 CommonJS:
 
 ```js
-const { getFreeGames } = require('epic-free-games');
+const { getFreeGames } = require('epic-freebies');
 ```
 
 Then:
@@ -44,7 +44,7 @@ for (const game of current) {
 Shortcuts:
 
 ```js
-import { getCurrentFreeGames, getUpcomingFreeGames, createClient } from 'epic-free-games';
+import { getCurrentFreeGames, getUpcomingFreeGames, createClient } from 'epic-freebies';
 
 const now = await getCurrentFreeGames({ country: 'US' });
 const next = await getUpcomingFreeGames({ country: 'US' });
@@ -67,6 +67,34 @@ await epic.getFreeGames({ country: 'FR', locale: 'fr' });
 | `signal` | none | `AbortSignal` to cancel the call. |
 | `fetch` | global `fetch` | Custom fetch (proxy, tests). |
 | `userAgent` | none | Optional `User-Agent` header. |
+
+## Logging
+
+Logging is off by default.
+
+```js
+await getFreeGames({ logger: true });               // console: info, warn, error
+await getFreeGames({ debug: true });                // console, plus debug entries
+await getFreeGames({ logger: winstonLogger });      // logger[level](message, data)
+await getFreeGames({ logger: false, debug: true }); // silent
+```
+
+To use your own format, pass a function. This is also the way to use pino, which expects the data first:
+
+```js
+const epic = createClient({
+  logger: ({ level, event, message, data, time }) => pino[level]({ event, time, ...data }, message),
+});
+```
+
+| Level | Events |
+| --- | --- |
+| `info` | `success` |
+| `warn` | `retry`, `aborted` |
+| `error` | `failed` |
+| `debug` | `request`, `response`, `received`, `skipped` |
+
+Invalid options log `failed` and then throw a `TypeError`. `getRawFreeGames` logs `success` with the number of raw elements.
 
 ## Result
 
@@ -103,7 +131,7 @@ Each `FreeGame`:
 Every API failure throws `EpicApiError` with `status` (HTTP status or `null`), `url`, and `cause`. Bad `country` or `locale` values throw a `TypeError` before any request is made.
 
 ```js
-import { getFreeGames, EpicApiError } from 'epic-free-games';
+import { getFreeGames, EpicApiError } from 'epic-freebies';
 
 try {
   await getFreeGames({ country: 'US' });

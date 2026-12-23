@@ -41,7 +41,7 @@ test('exports map resolves for both module systems (by package name)', async () 
 	const path = require('node:path');
 	const root = path.join(__dirname, '..');
 	const requireFromRoot = createRequire(path.join(root, 'noop.cjs'));
-	const viaSelfCjs = requireFromRoot('epic-free-games');
-	const viaSelfEsm = await import('epic-free-games');
+	const viaSelfCjs = requireFromRoot('epic-freebies');
+	const viaSelfEsm = await import('epic-freebies');
 	assert.strictEqual(viaSelfEsm.EpicApiError, viaSelfCjs.EpicApiError);
 });
