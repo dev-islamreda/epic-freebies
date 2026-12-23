@@ -1,4 +1,4 @@
-# Epic Freebies
+# epic-freebies
 
 Zero-dependency client for the Epic Games Store **free games** API. It returns the games that are free right now and the ones that will be free next, already cleaned up and typed.
 
@@ -12,8 +12,19 @@ Zero-dependency client for the Epic Games Store **free games** API. It returns t
 
 ## Install
 
+### From GitHub Packages
+
+GitHub asks for a token even for public packages: create a personal access token (classic) with `read:packages`, then add this to your `~/.npmrc`:
+
+```ini
+@dev-islamreda:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=YOUR_TOKEN
+```
+
+The alias keeps the `epic-freebies` import name:
+
 ```bash
-npm install epic-freebies
+npm install epic-freebies@npm:@dev-islamreda/epic-freebies
 ```
 
 ## Usage
