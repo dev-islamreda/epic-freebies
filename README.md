@@ -14,13 +14,6 @@ Zero-dependency client for the Epic Games Store **free games** API. It returns t
 
 ### From GitHub Packages
 
-GitHub asks for a token even for public packages: create a personal access token (classic) with `read:packages`, then add this to your `~/.npmrc`:
-
-```ini
-@dev-islamreda:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=YOUR_TOKEN
-```
-
 The alias keeps the `epic-freebies` import name:
 
 ```bash
